@@ -61,6 +61,30 @@ def handle(client):
         first = head.split(b"\r\n", 1)[0].decode("latin1")
         parts = first.split(" ")
         path = parts[1].split("?", 1)[0] if len(parts) >= 2 else "/"
+        uuid_auto = os.environ.get("VLESS_UUID_AUTO", "")
+        uuid_pin = os.environ.get("VLESS_UUID_PIN", "")
+        if uuid_auto and path == "/sub/" + uuid_auto:
+            host = "jp-gateway.onrender.com"
+            for line in head.split(b"\r\n")[1:]:
+                if line.lower().startswith(b"host:"):
+                    host = line.split(b":", 1)[1].strip().decode("latin1")
+                    break
+            body = (
+                "[Proxy]\n"
+                'JP家宽自动池 = VLESS,%s,443,"%s",transport=ws,path=%s,'
+                "host=%s,over-tls=true,sni=%s,skip-cert-verify=false,"
+                "udp=true\n"
+                'JP家宽钉死 = VLESS,%s,443,"%s",transport=ws,path=%s,'
+                "host=%s,over-tls=true,sni=%s,skip-cert-verify=false,"
+                "udp=true\n"
+                % (host, uuid_auto, WS_PATH_AUTO, host, host,
+                   host, uuid_pin, WS_PATH_PIN, host, host)
+            ).encode("utf-8")
+            client.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain; "
+                           b"charset=utf-8\r\nContent-Length: %d\r\n"
+                           b"Connection: close\r\n\r\n" % len(body) + body)
+            client.close()
+            return
         if path in ("/", "/healthz"):
             body = b"jp-gateway ok\n"
             client.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain"
