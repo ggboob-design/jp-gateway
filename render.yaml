@@ -1,0 +1,26 @@
+# Render Blueprint: free web service, Docker runtime.
+# Set the two VLESS UUIDs in the dashboard (or here as sync:false
+# prompts) -- they are the only client credential, treat as passwords.
+services:
+  - type: web
+    name: jp-gateway
+    runtime: docker
+    plan: free
+    # Pick the region closest to Japan available on the free plan
+    # (singapore if offered, else oregon/frankfurt); the exit is the
+    # JP volunteer node either way, region only affects hop latency.
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: VLESS_UUID_AUTO
+        sync: false
+      - key: VLESS_UUID_PIN
+        sync: false
+      # Optional overrides (defaults in app/harvest_render.py):
+      # - key: WS_PATH_AUTO
+      #   value: /auto
+      # - key: WS_PATH_PIN
+      #   value: /pinned
+      # - key: HARVEST_INTERVAL_SEC
+      #   value: "1800"

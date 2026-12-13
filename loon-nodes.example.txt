@@ -1,0 +1,21 @@
+# Loon 节点示例（语法按 Loon 官方文档 https://nsloon.app/docs/Node/ 单节点配置）
+# 把 YOUR_SERVICE.onrender.com 换成 Render 域名，两个 UUID 换成部署时
+# 环境变量 VLESS_UUID_AUTO / VLESS_UUID_PIN 的值。path 与服务端
+# WS_PATH_AUTO / WS_PATH_PIN 保持一致（默认 /auto、/pinned）。
+# 用法：整段粘进 Loon 主配置的 [Proxy] 段，或作为订阅文件内容
+# （订阅格式见 https://nsloon.app/en/docs/Node/subscription/ ：
+#  一行一个标准 Loon 节点，或带 [Proxy] 段的文件均可）。
+
+[Proxy]
+JP家宽自动池 = VLESS,YOUR_SERVICE.onrender.com,443,"00000000-0000-4000-8000-000000000001",transport=ws,path=/auto,host=YOUR_SERVICE.onrender.com,over-tls=true,sni=YOUR_SERVICE.onrender.com,skip-cert-verify=false,udp=true
+JP家宽钉死 = VLESS,YOUR_SERVICE.onrender.com,443,"00000000-0000-4000-8000-000000000002",transport=ws,path=/pinned,host=YOUR_SERVICE.onrender.com,over-tls=true,sni=YOUR_SERVICE.onrender.com,skip-cert-verify=false,udp=true
+
+# 字段说明（官方文档口径）：
+#   transport=ws        WebSocket 传输（旧写法 ws=true/ws-path/ws-headers 已弃用）
+#   path                WS 路径，必须与服务端一致；区分自动池/钉死入口
+#   host                WS Host 头，填 Render 域名（边缘按 Host 路由）
+#   over-tls=true       TLS 由 Render 边缘终止，客户端必须开
+#   sni                 TLS SNI，填 Render 域名
+#   skip-cert-verify    保持 false，Render 是正规证书
+#   udp=true            允许 UDP 转发（经 VLESS XUDP 进隧道）
+# UUID 在位置参数里带双引号，是官方文档的生成写法。
